@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import ArenaPortrait from "./ArenaPortrait";
 import {useEffect, useRef, useState} from "react";
 
 // A few matchups behind a row of pills. The active pill fills up while its
@@ -15,8 +15,8 @@ export default function ArenaShowcase({slides, labels}) {
 
   useEffect(() => {
     // Warm the cache so the next matchup's portraits are ready.
-    for (const src of slides[(index + 1) % count]?.images || []) {
-      if (src) new window.Image().src = src;
+    for (const image of slides[(index + 1) % count]?.images || []) {
+      if (image) new window.Image().src = image.src;
     }
   }, [index, count, slides]);
 
@@ -58,9 +58,9 @@ export default function ArenaShowcase({slides, labels}) {
         aria-live={stopped || held ? "polite" : "off"}>
         <a key={index} className="arena-slide" href={slide.href} style={slide.style}>
           <span className="arena-slide-stage" aria-hidden="true">
-            {slide.images.map((src, side) => <span key={side} className="arena-slide-portrait">
-              {src && <Image src={src} alt="" width={240} height={240} unoptimized
-                loading="eager" preload={index === 0}/>}
+            {slide.images.map((image, side) => <span key={side} className="arena-slide-portrait">
+              {image && <ArenaPortrait key={image.src} image={image} width={240} height={240}
+                loading="eager" preload={index === 0 && image.cutout ? true : undefined}/>}
             </span>)}
             <span className="arena-slide-seal">{labels.vs}</span>
             <span className="arena-slide-go">↗</span>

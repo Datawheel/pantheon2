@@ -36,6 +36,8 @@
 .arena-slide-stage { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; height: clamp(190px, 21vw, 250px); padding: 18px 8px 0; overflow: hidden; border-bottom: 1px solid var(--arena-line, #d7ccba); background: radial-gradient(ellipse 44% 78% at 50% 106%, var(--vs-wash, #e6d4ba) 98%, transparent 99%); }
 .arena-slide-portrait { height: 100%; min-width: 0; display: flex; align-items: end; justify-content: center; }
 .arena-slide-portrait img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(1px 2px 1px rgb(58 30 39 / 20%)) drop-shadow(5px 6px 4px rgb(58 30 39 / 22%)); animation: arena-enter .6s ease-out both; }
+/* Photos (no prepared cutout) sit in an arch, like the comparison pages. */
+.arena-slide-portrait img.arena-photo { width: 78%; height: 86%; object-fit: cover; object-position: center 28%; border-radius: 48% 48% 0 0; filter: none; box-shadow: 0 0 0 1px rgb(58 30 39 / 12%); }
 .arena-slide-seal { position: absolute; inset-inline-start: 50%; bottom: 24%; translate: -50% 0; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #f4e9d6; border: 1px solid #b28a45; box-shadow: inset 0 0 0 3px #f4e9d6, inset 0 0 0 4px #b28a45; font: 400 18px/1 Georgia, serif; color: #352d25; }
 [dir="rtl"] .arena-slide-seal { translate: 50% 0; }
 .arena-slide-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 14px 20px 16px; font: 400 clamp(22px, 2.1vw, 27px)/1.15 var(--fontTitle); overflow-wrap: anywhere; }
@@ -78,6 +80,7 @@
   object-position: bottom;
   filter: drop-shadow(3px 4px 2px rgb(48 35 32 / 32%));
 }
+.arena-fixture-art img.arena-photo { width: 36%; height: 104px; margin-inline: 5%; align-self: end; object-fit: cover; object-position: center 28%; border-radius: 48% 48% 0 0; filter: none; }
 .arena-fixture-teams { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 14px 0 18px; font-family: var(--fontTitle); font-size: 28px; line-height: 1.2; }
 .arena-fixture-teams > span:first-child { color: var(--arena-a, #a3482f); }
 .arena-fixture-teams > span:last-child { color: var(--arena-b, #2f6690); }

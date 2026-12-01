@@ -1,4 +1,3 @@
-import Image from "next/image";
 import {cutoutSrc, portraitId, countryPortraitIds} from "@/components/occupation-country/vs/portraits";
 import Link from "next/link";
 import {SUPPORTED_LOCALES, DEFAULT_LOCALE} from "@/app/locales";
@@ -6,10 +5,12 @@ import {getVsStrings} from "@/app/occupationCountryVsTranslations";
 import {getVsLandingStrings} from "@/app/vsLandingTranslations";
 import {buildCanonical, buildLanguageAlternates, localizePath} from "@/app/utils/hreflang";
 import {vsPath} from "@/components/occupation-country/vs";
-import {loadVsLanding, getFeaturedMatchups, HERO_MATCHUPS} from "@/components/vs-landing/data";
+import {loadVsLanding, pickMatchups, matchupLeaders} from "@/components/vs-landing/data";
 import {occupationPluralFor} from "@/app/occupationCountryTranslations";
 import MatchupPicker from "@/components/vs-landing/MatchupPicker";
 import ArenaShowcase from "@/components/vs-landing/ArenaShowcase";
+import ArenaPortrait from "@/components/vs-landing/ArenaPortrait";
+import {getPersonImageSrc} from "@/components/utils/personImages";
 import {vsBackdrop} from "@/components/occupation-country/vs/backdrop";
 import "@/components/vs-landing/Landing.css";
 
@@ -30,12 +31,18 @@ export async function generateMetadata({params}) {
 export default async function Page({params}) {
   const locale = resolveLocale((await params).locale);
   const t = getVsLandingStrings(locale);
-  const {occupations, allCountries} = await loadVsLanding(locale);
-  const featured = getFeaturedMatchups(occupations, allCountries);
+  const landing = await loadVsLanding(locale);
+  const {occupations, allCountries} = landing;
+  // A new set of matchups every day; see pickMatchups.
+  const {hero, featured} = pickMatchups(landing);
+  const leader = await matchupLeaders([...hero, ...featured], landing.englishCountry);
   const vs = getVsStrings(locale).vs;
-  const fixtureImages = ({occupation, countryA, countryB}) => [countryA, countryB].map(country => {
+  // A prepared cutout when there is one, otherwise the side's top person.
+  const fixtureImages = ({occupation, countryA, countryB, key}) => [countryA, countryB].map(country => {
     const id = occupation ? portraitId(occupation.slug, country.slug) : countryPortraitIds(country.slug)[0];
-    return id ? cutoutSrc(id) : null;
+    if (id) return {src: cutoutSrc(id), cutout: true};
+    const person = leader(country, key);
+    return person ? {src: getPersonImageSrc(person.id), person: {id: person.id, gender: person.gender, occupation: person.occupation}} : null;
   });
   const toSlide = fixture => ({
     href: localizePath(locale, vsPath(fixture.occupation?.slug, fixture.countryA.slug, fixture.countryB.slug)),
@@ -45,7 +52,7 @@ export default async function Page({params}) {
     style: vsBackdrop(fixture.occupation?.domain),
   });
   const slides = featured.map(toSlide);
-  const showcase = getFeaturedMatchups(occupations, allCountries, HERO_MATCHUPS).map(toSlide);
+  const showcase = hero.map(toSlide);
   const jsonLd = {
     "@context": "https://schema.org", "@type": "CollectionPage",
     name: t.title, description: t.description, inLanguage: locale, url: buildCanonical(locale, "/vs"),
@@ -68,7 +75,7 @@ export default async function Page({params}) {
         const {occupation, countryA, countryB} = fixture;
         return <Link prefetch={false} className="arena-fixture" key={vsPath(occupation?.slug, countryA.slug, countryB.slug)} href={slides[index].href} style={slides[index].style}>
         <div className="arena-fixture-art" aria-hidden="true">
-          {fixtureImages(fixture).map(src => src && <Image key={src} src={src} alt="" width={140} height={140} unoptimized/>)}
+          {slides[index].images.map(image => image && <ArenaPortrait key={image.src} image={image} width={140} height={140}/>)}
         </div>
         <div className="arena-fixture-top">{occupation?.name || t.all}</div>
         <div className="arena-fixture-teams"><span>{countryA.name}</span><i>{vs}</i><span>{countryB.name}</span></div>
