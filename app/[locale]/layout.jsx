@@ -1,6 +1,8 @@
 "use client";
 import {GoogleAnalytics} from "@next/third-parties/google";
 import dynamic from "next/dynamic";
+import {useEffect} from "react";
+import {watchVignetteScroll} from "@/components/common/vignetteScroll";
 import {usePathname, useParams} from "next/navigation";
 import ReduxProvider from "@/components/ReduxProvider";
 import NextTopLoader from "nextjs-toploader";
@@ -18,6 +20,8 @@ export default function Layout({children}) {
   const locale = params?.locale || "en";
   const isRTL = locale === "ar";
   const isVizEmbed = pathname.includes("/explore/viz/embed");
+  // Keep vignette ads from scrolling the next page back down; see vignetteScroll.
+  useEffect(() => watchVignetteScroll(), []);
   const bodyContent = (
     <body className={isVizEmbed ? "embed" : undefined}>
       {isVizEmbed ? null : <NextTopLoader color="#363636" />}
