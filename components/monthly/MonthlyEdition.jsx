@@ -2,29 +2,27 @@
 
 import {Fragment, useState} from "react";
 import Link from "next/link";
+import GoogleAdSense from "@/components/common/GoogleAdSense";
+import GoogleAdSenseScript from "@/components/common/GoogleAdSenseScript";
 import SimpleTooltip from "@/components/common/SimpleTooltip";
 import PersonImage from "@/components/utils/PersonImage";
+import {formatEditionDate} from "./formatEditionDate";
 import "./MonthlyEdition.css";
-
-function formatViews(n) {
-  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
-  if (n >= 1e3) return `${(n / 1e3).toFixed(0)}K`;
-  return String(n);
-}
 
 const NEW_PEOPLE_PAGE = 12;
 
-function formatYear(year) {
-  if (year === null || year === undefined) return "";
-  return year < 0 ? `${Math.abs(year)} BC` : String(year);
-}
-
-function formatLifespan(person) {
-  const born = formatYear(person.birthyear);
-  if (person.deathyear !== null && person.deathyear !== undefined) {
-    return `${born}–${formatYear(person.deathyear)}`;
+function formatLifespan(person, locale, bornLabel) {
+  function year(value) {
+    if (value == null) return "";
+    if (value > 0) return value.toLocaleString(locale, {useGrouping: false});
+    const date = new Date(0);
+    date.setUTCFullYear(1 + value);
+    return new Intl.DateTimeFormat(locale, {year: "numeric", era: "short", timeZone: "UTC"}).format(date);
   }
-  return born ? `b. ${born}` : "";
+
+  const born = year(person.birthyear);
+  if (person.deathyear != null) return `${born}–${year(person.deathyear)}`;
+  return born ? `${bornLabel} ${born}` : "";
 }
 
 function anomalyTier(score) {
@@ -33,16 +31,16 @@ function anomalyTier(score) {
   return "cool";
 }
 
-function getViewLabels(year, monthNum) {
+function getViewLabels(year, monthNum, locale) {
   const currentDate = new Date(Date.UTC(year, monthNum - 1, 1));
   const previousDate = new Date(Date.UTC(year, monthNum - 2, 1));
 
   return {
-    previous: new Intl.DateTimeFormat("en-US", {
+    previous: new Intl.DateTimeFormat(locale, {
       month: "short",
       timeZone: "UTC",
     }).format(previousDate),
-    current: new Intl.DateTimeFormat("en-US", {
+    current: new Intl.DateTimeFormat(locale, {
       month: "long",
       timeZone: "UTC",
     }).format(currentDate),
@@ -81,12 +79,14 @@ export default function MonthlyEdition({edition, locale}) {
     },
   ];
 
-  const monthLabel =
-    edition.month.charAt(0).toUpperCase() + edition.month.slice(1);
+  const {labels, language} = edition;
+  const issueDate = formatEditionDate(edition.key, language);
   const localePrefix = locale === "en" ? "" : `/${locale}`;
   const deceasedSlugs = new Set(edition.deceasedSlugs || []);
-  const viewLabels = getViewLabels(edition.year, edition.monthNum);
-
+  const viewLabels = getViewLabels(edition.year, edition.monthNum, language);
+  const compact = new Intl.NumberFormat(language, {notation: "compact", maximumFractionDigits: 1});
+  const decimal = new Intl.NumberFormat(language, {maximumFractionDigits: 2});
+  const topRiser = edition.trends[0];
   // Combine and filter table data
   const tableData = showFallers ? edition.fallers : edition.trends;
   const filtered = searchQuery
@@ -97,41 +97,41 @@ export default function MonthlyEdition({edition, locale}) {
   const visible = filtered.slice(0, visibleCount);
 
   return (
-    <div className="monthly-edition">
+    <div className="monthly-edition" lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
       {/* Main Layout */}
       <div className="monthly-layout">
         {/* Sidebar */}
         <aside className="monthly-sidebar">
-          <h2 className="monthly-sidebar-title">The Digital Curator</h2>
-          <p className="monthly-sidebar-subtitle">Pantheon Monthly Archive</p>
+          <h2 className="monthly-sidebar-title">{labels.curator}</h2>
+          <p className="monthly-sidebar-subtitle">{labels.archive}</p>
           <ul className="monthly-sidebar-nav">
             <li>
               <a href="#big-story" className="active">
-                <span className="nav-icon">&#10022;</span> The Big Story
+                <span className="nav-icon">&#10022;</span> {labels.story}
               </a>
             </li>
             <li>
               <a href="#movers">
-                <span className="nav-icon">&#8599;</span> Trending Now
+                <span className="nav-icon">&#8599;</span> {labels.trending}
               </a>
             </li>
             {newPeople.length > 0 && (
               <li>
                 <a href="#new-to-pantheon">
-                  <span className="nav-icon">&#10010;</span> New to Pantheon
+                  <span className="nav-icon">&#10010;</span> {labels.newcomers}
                 </a>
               </li>
             )}
             <li>
               <a href="#deep-dive">
-                <span className="nav-icon">&#9783;</span> The Deep Dive
+                <span className="nav-icon">&#9783;</span> {labels.deepDive}
               </a>
             </li>
           </ul>
 
           {edition.archive && edition.archive.length > 1 && (
             <>
-              <p className="monthly-sidebar-archive-heading">Past Editions</p>
+              <p className="monthly-sidebar-archive-heading">{labels.past}</p>
               <ul className="monthly-sidebar-archive">
                 {[...edition.archive]
                   .reverse()
@@ -142,13 +142,13 @@ export default function MonthlyEdition({edition, locale}) {
                       <li key={`${item.year}-${item.month}`}>
                         {isCurrent ? (
                           <span className="monthly-sidebar-archive-current">
-                            {item.label}
+                            {formatEditionDate(item.key, language, "short")}
                           </span>
                         ) : (
                           <Link
-                            href={`${localePrefix}/monthly/${item.year}/${item.month}`}
+                            href={`${item.locales.includes(locale) ? localePrefix : ""}/monthly/${item.year}/${item.month}`}
                           >
-                            {item.label}
+                            {formatEditionDate(item.key, language, "short")}
                           </Link>
                         )}
                       </li>
@@ -160,11 +160,11 @@ export default function MonthlyEdition({edition, locale}) {
         </aside>
 
         {/* Content */}
-        <main className="monthly-content">
+        <article className="monthly-content">
           {/* Hero */}
           <section id="big-story" className="monthly-hero">
             <p className="monthly-hero-label">
-              The Big Story &mdash; {monthLabel} {edition.year} Edition
+              {labels.story} &mdash; {issueDate}
             </p>
             <h1 className="monthly-hero-headline">{edition.headline}</h1>
             <div className="monthly-hero-image-wrap">
@@ -172,7 +172,8 @@ export default function MonthlyEdition({edition, locale}) {
                 <div className="image">
                   <img
                     src={edition.heroImage}
-                    alt={`${monthLabel} ${edition.year} edition`}
+                    alt={edition.heroAlt || issueDate}
+                    fetchPriority="high"
                   />
                 </div>
               )}
@@ -212,20 +213,30 @@ export default function MonthlyEdition({edition, locale}) {
           <div className="monthly-stats">
             <div className="monthly-stat">
               <span className="monthly-stat-label">
-                {edition.stats.anomalyLabel}
+                {labels.ratio}
               </span>
               <span className="monthly-stat-value">
-                {edition.stats.anomalyScore} Ratio
+                {decimal.format(topRiser?.ratio || 0)}×
               </span>
             </div>
             <div className="monthly-stat">
               <span className="monthly-stat-label">
-                {edition.stats.globalVisibilityLabel}
+                {labels.diff}
               </span>
               <span className="monthly-stat-value">
-                {edition.stats.globalVisibility} Diff
+                {compact.format(topRiser?.diff || 0)}
               </span>
             </div>
+          </div>
+
+          <GoogleAdSenseScript />
+          <div className="monthly-ad" key={`${edition.key}-${locale}`}>
+            <GoogleAdSense
+              adClient="ca-pub-1706971377772539"
+              adSlot="4694641051"
+              adFormat="horizontal"
+              style={{display: "block", width: "100%"}}
+            />
           </div>
 
           <hr className="monthly-divider" />
@@ -233,14 +244,14 @@ export default function MonthlyEdition({edition, locale}) {
           {/* The Movers */}
           <section id="movers">
             <div className="monthly-section-header">
-              <h2 className="monthly-section-title">The Movers</h2>
+              <h2 className="monthly-section-title">{labels.movers}</h2>
               <a href="#deep-dive" className="monthly-section-link">
-                View All Trends
+                {labels.all}
               </a>
             </div>
 
             {/* Row 1: Top Risers */}
-            <h3 className="monthly-movers-row-label rising">Rising</h3>
+            <h3 className="monthly-movers-row-label rising">{labels.rising}</h3>
             <div className="monthly-movers-grid">
               {edition.movers
                 .filter(m => m.direction === "rising")
@@ -260,25 +271,25 @@ export default function MonthlyEdition({edition, locale}) {
                         />
                       </Link>
                       <span className="monthly-mover-badge rising">
-                        &#8599; Rising
+                        &#8599; {labels.rising}
                       </span>
                     </div>
                     <div className="monthly-mover-name-row">
                       <span className="monthly-mover-name">{mover.name}</span>
                       <span className="monthly-mover-diff rising">
-                        {mover.diffLabel}
+                        {compact.format(mover.diff)}
                       </span>
                     </div>
                     <p className="monthly-mover-summary">{mover.summary}</p>
                     <span className="monthly-mover-meta">
-                      Anomaly: {mover.score.toFixed(1)} / Rank #{mover.rank}
+                      {labels.anomaly} {decimal.format(mover.score)} · {labels.rank} {decimal.format(mover.rank)}
                     </span>
                   </div>
                 ))}
             </div>
 
             {/* Row 2: Top Decreasers */}
-            <h3 className="monthly-movers-row-label falling">Falling</h3>
+            <h3 className="monthly-movers-row-label falling">{labels.falling}</h3>
             <div className="monthly-movers-grid">
               {edition.movers
                 .filter(m => m.direction === "falling")
@@ -298,18 +309,18 @@ export default function MonthlyEdition({edition, locale}) {
                         />
                       </Link>
                       <span className="monthly-mover-badge falling">
-                        &#8600; Falling
+                        &#8600; {labels.falling}
                       </span>
                     </div>
                     <div className="monthly-mover-name-row">
                       <span className="monthly-mover-name">{mover.name}</span>
                       <span className="monthly-mover-diff falling">
-                        {mover.diffLabel}
+                        {compact.format(mover.diff)}
                       </span>
                     </div>
                     <p className="monthly-mover-summary">{mover.summary}</p>
                     <span className="monthly-mover-meta">
-                      Anomaly: {mover.score.toFixed(1)} / Rank #{mover.rank}
+                      {labels.anomaly} {decimal.format(mover.score)} · {labels.rank} {decimal.format(mover.rank)}
                     </span>
                   </div>
                 ))}
@@ -324,13 +335,13 @@ export default function MonthlyEdition({edition, locale}) {
               <section id="new-to-pantheon" className="monthly-newcomers">
                 <div className="monthly-section-header">
                   <h2 className="monthly-section-title">
-                    New to Pantheon this month
+                    {labels.newThisMonth}
                   </h2>
                   <a
                     href={`${localePrefix}/profile/recently-added`}
                     className="monthly-section-link"
                   >
-                    Recently Added
+                    {labels.recent}
                   </a>
                 </div>
                 {edition.newPeopleIntro?.length > 0 && (
@@ -346,11 +357,7 @@ export default function MonthlyEdition({edition, locale}) {
                   </div>
                 )}
                 <p className="monthly-newcomers-note">
-                  {newPeople.length} people joined Pantheon this month after
-                  their Wikidata entries reached 15 sitelinks, our threshold
-                  for inclusion. They are ordered by sitelinks; the figure on
-                  each card is the number of Wikipedia language editions with
-                  an article about them.
+                  {labels.inclusion} ({decimal.format(newPeople.length)})
                 </p>
                 <ol className="monthly-newcomers-grid">
                   {newPeople.slice(0, newPeopleCount).map(person => (
@@ -369,12 +376,12 @@ export default function MonthlyEdition({edition, locale}) {
                         <span className="monthly-newcomer-text">
                           <span className="monthly-newcomer-name">{person.name}</span>
                           <span className="monthly-newcomer-meta">
-                            {[person.occupation, formatLifespan(person)]
+                            {[person.occupation, formatLifespan(person, language, labels.born)]
                               .filter(Boolean)
                               .join(" · ")}
                           </span>
                           <span className="monthly-newcomer-langs">
-                            {person.languages} languages
+                            {labels.languages} · {decimal.format(person.languages)}
                           </span>
                         </span>
                       </Link>
@@ -388,7 +395,7 @@ export default function MonthlyEdition({edition, locale}) {
                         setNewPeopleCount(prev => prev + NEW_PEOPLE_PAGE * 4)
                       }
                     >
-                      Show More ({newPeople.length - newPeopleCount} more)
+                      {labels.more} ({decimal.format(newPeople.length - newPeopleCount)})
                     </button>
                   </div>
                 )}
@@ -401,18 +408,18 @@ export default function MonthlyEdition({edition, locale}) {
           {/* The Deep Dive */}
           <section id="deep-dive" className="monthly-deepdive">
             <div className="monthly-section-header">
-              <h2 className="monthly-section-title">The Deep Dive</h2>
+              <h2 className="monthly-section-title">{labels.deepDive}</h2>
             </div>
             <p className="monthly-deepdive-description">
-              Our comprehensive dataset of the top 200 anomalies filtered for
-              institutional relevance and statistical significance.
+              {labels.dataset}
             </p>
 
             <div className="monthly-deepdive-controls">
               <input
                 type="text"
                 className="monthly-deepdive-search"
-                placeholder="Search archive..."
+                placeholder={labels.search}
+                aria-label={labels.search}
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
               />
@@ -423,7 +430,7 @@ export default function MonthlyEdition({edition, locale}) {
                   setVisibleCount(50);
                 }}
               >
-                Risers
+                {labels.risers}
               </button>
               <button
                 className={`monthly-deepdive-filter-btn ${showFallers ? "active" : ""}`}
@@ -432,105 +439,107 @@ export default function MonthlyEdition({edition, locale}) {
                   setVisibleCount(50);
                 }}
               >
-                Fallers
+                {labels.fallers}
               </button>
             </div>
 
-            <table className="monthly-table">
-              <thead>
-                <tr>
-                  <th>Rank</th>
-                  <th>Person</th>
-                  <th>{viewLabels.previous} Views</th>
-                  <th>{viewLabels.current} Views</th>
-                  <th className="align-right">Ratio</th>
-                  <th className="align-right">
-                    <SimpleTooltip
-                      content="Anomaly score measures how unusual a page's traffic change is this month. It combines both the percentage change and the absolute difference in views—so big spikes and big drop-offs rank highest."
-                      placement="top"
-                    >
-                      <span className="monthly-tooltip-trigger">
-                        Anomaly Score
-                      </span>
-                    </SimpleTooltip>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((row, i) => (
-                  <tr key={row.slug}>
-                    <td>
-                      <span className="monthly-table-rank">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                    </td>
-                    <td className="monthly-table-person">
-                      <Link href={`${localePrefix}/profile/person/${row.slug}`}>
-                        <span className="monthly-table-person-cell">
-                          <PersonImage
-                            person={row}
-                            src={
-                              row.wpId
-                                ? `/profile/people/${row.wpId}.jpg`
-                                : undefined
-                            }
-                            fallbackSrc="https://static.pantheon.world/icons/icon-person.svg"
-                            alt={row.title}
-                            className="monthly-table-avatar"
-                          />
-                          <span className="monthly-table-person-text">
-                            <span className="monthly-table-person-name">
-                              {row.title}
-                              {deceasedSlugs.has(row.slug) && (
-                                <SimpleTooltip
-                                  content={`${row.title} passed away in ${monthLabel} ${edition.year}`}
-                                  placement="top"
-                                >
-                                  <img
-                                    src="/images/monthly/wreath.png"
-                                    alt="Deceased"
-                                    className="monthly-table-wreath"
-                                  />
-                                </SimpleTooltip>
+            <div className="monthly-table-scroll">
+              <table className="monthly-table">
+                <thead>
+                  <tr>
+                    <th>{labels.rank}</th>
+                    <th>{labels.person}</th>
+                    <th>{viewLabels.previous} · {labels.views}</th>
+                    <th>{viewLabels.current} · {labels.views}</th>
+                    <th className="align-right">{labels.ratio}</th>
+                    <th className="align-right">
+                      <SimpleTooltip
+                        content={labels.tooltip}
+                        placement="top"
+                      >
+                        <span className="monthly-tooltip-trigger">
+                          {labels.anomaly}
+                        </span>
+                      </SimpleTooltip>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((row, i) => (
+                    <tr key={row.slug}>
+                      <td>
+                        <span className="monthly-table-rank">
+                          {decimal.format(i + 1)}
+                        </span>
+                      </td>
+                      <td className="monthly-table-person">
+                        <Link href={`${localePrefix}/profile/person/${row.slug}`}>
+                          <span className="monthly-table-person-cell">
+                            <PersonImage
+                              person={row}
+                              src={
+                                row.wpId
+                                  ? `/profile/people/${row.wpId}.jpg`
+                                  : undefined
+                              }
+                              fallbackSrc="https://static.pantheon.world/icons/icon-person.svg"
+                              alt={row.title}
+                              className="monthly-table-avatar"
+                            />
+                            <span className="monthly-table-person-text">
+                              <span className="monthly-table-person-name">
+                                {row.title}
+                                {deceasedSlugs.has(row.slug) && (
+                                  <SimpleTooltip
+                                    content={`${row.title} · ${labels.deceased} · ${issueDate}`}
+                                    placement="top"
+                                  >
+                                    <img
+                                      src="/images/monthly/wreath.png"
+                                      alt={labels.deceased}
+                                      className="monthly-table-wreath"
+                                    />
+                                  </SimpleTooltip>
+                                )}
+                              </span>
+                              {row.description && (
+                                <span className="monthly-table-person-description">
+                                  {row.description}
+                                </span>
                               )}
                             </span>
-                            {row.description && (
-                              <span className="monthly-table-person-description">
-                                {row.description}
-                              </span>
-                            )}
                           </span>
+                        </Link>
+                      </td>
+                      <td className="monthly-table-views">
+                        {compact.format(row.prevViews)}
+                      </td>
+                      <td className="monthly-table-views">
+                        {compact.format(row.latestViews)}
+                      </td>
+                      <td className="align-right">{decimal.format(row.ratio)}×</td>
+                      <td className="align-right">
+                        <span
+                          className={`monthly-anomaly-pill ${anomalyTier(row.anomalyScore)}`}
+                        >
+                          {decimal.format(row.anomalyScore)}
                         </span>
-                      </Link>
-                    </td>
-                    <td className="monthly-table-views">
-                      {formatViews(row.prevViews)}
-                    </td>
-                    <td className="monthly-table-views">
-                      {formatViews(row.latestViews)}
-                    </td>
-                    <td className="align-right">{row.ratio.toFixed(2)}x</td>
-                    <td className="align-right">
-                      <span
-                        className={`monthly-anomaly-pill ${anomalyTier(row.anomalyScore)}`}
-                      >
-                        {row.anomalyScore.toFixed(1)}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             {visibleCount < filtered.length && (
               <div className="monthly-show-more">
                 <button onClick={() => setVisibleCount(prev => prev + 20)}>
-                  Show More
+                  {labels.more}
                 </button>
               </div>
             )}
           </section>
-        </main>
+        </article>
       </div>
     </div>
   );

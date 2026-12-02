@@ -1,4 +1,5 @@
 import "server-only";
+import {DEFAULT_LOCALE, SUPPORTED_LOCALES} from "@/app/locales";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -26,6 +27,98 @@ const MONTH_NAMES = [
 ];
 
 const EDITION_META = {
+  "2026-11": {
+    headline: "An Empress, a Senator, and a New 007",
+    teaser: "Sisi returned with The Empress, Abdul El-Sayed became the first Muslim elected to the US Senate, and Robert Pattinson became Bond, while Jensen Huang left Nvidia, Kimi Antonelli won Formula One, and Mike Love died at 85.",
+    published: "2026-12-02",
+    heroAlt:
+      "Engraved portraits of Empress Elisabeth of Austria, Abdul El-Sayed, Jensen Huang, Robert Pattinson, Kimi Antonelli, and Mike Love",
+    subhead:
+      "Sisi returned with the final season of The Empress, Abdul El-Sayed became the first Muslim elected to the US Senate, and Robert Pattinson was named the next James Bond. Jensen Huang left Nvidia, Kimi Antonelli became Formula One's youngest champion, and the Beach Boys' Mike Love died at 85.",
+    editorial: {
+      sections: [
+        {
+          paragraphs: [
+            'Every month has its obituaries and its election results, and November had plenty of both, from the death of the Beach Boys\' Mike Love to the first Muslim elected to the US Senate. What it also had, and no other month has, was an empire: Netflix\'s final season of <em>The Empress</em> sent Sisi and four more Habsburgs up the chart together. A new James Bond, the sudden exit of Nvidia\'s founder, and the youngest champion in Formula One history did the rest.',
+          ],
+        },
+        {
+          heading: "An Empire Streams Back",
+          paragraphs: [
+            'The third and final season of <em>The Empress</em> came out on November 12, and a whole 19th-century court came back with it. <a href="/profile/person/Empress_Elisabeth_of_Austria">Empress Elisabeth</a>, known as Sisi, rose more than fivefold to 2.5 million views, and her husband, <a href="/profile/person/Franz_Joseph_I">Franz Joseph I</a>, almost as much. Her mother-in-law, <a href="/profile/person/Princess_Sophie_of_Bavaria">Princess Sophie of Bavaria</a>, rose nearly eightfold.',
+            'The steepest climbs belonged to Franz Joseph\'s younger brother, <a href="/profile/person/Maximilian_I_of_Mexico">Maximilian</a>, and his wife, <a href="/profile/person/Charlotte_of_Belgium">Charlotte of Belgium</a>, who left Europe in 1864 to become emperor and empress of Mexico. Maximilian was executed by firing squad three years later, and Charlotte lived sixty more years in seclusion. Both rose more than tenfold. Together the five Habsburgs gained about 5.5 million views, more than the new James Bond.',
+            'History did well on other screens too. Prime Video\'s Muhammad Ali series <em>The Greatest</em> arrived on November 4 and lifted <a href="/profile/person/Muhammad_Ali">Ali</a> and <a href="/profile/person/Sonny_Liston">Sonny Liston</a>, the champion he beat in 1964. <em>Madden</em>, with Nicolas Cage as the football coach and broadcaster, sent <a href="/profile/person/John_Madden">John Madden</a> up elevenfold after its November 18 release. Rai 1\'s two-night drama about <a href="/profile/person/Rosario_Livatino">Rosario Livatino</a>, the Sicilian judge murdered by the Mafia in 1990, lifted him 17-fold, and France 2\'s showing of the biopic <em>Flo</em> did the same for sailor <a href="/profile/person/Florence_Arthaud">Florence Arthaud</a>. In Japan, NHK\'s historical drama <em>Toyotomi Brothers!</em> reached the downfall of <a href="/profile/person/Toyotomi_Hidetsugu">Toyotomi Hidetsugu</a>, who rose fivefold.',
+          ],
+        },
+        {
+          heading: "A Night of Firsts",
+          paragraphs: [
+            'Americans voted on November 3, and Democrats took both houses of Congress. <a href="/profile/person/Jon_Ossoff">Jon Ossoff</a> held Georgia and rose more than threefold, <a href="/profile/person/Hakeem_Jeffries">Hakeem Jeffries</a> rose 14-fold, and <a href="/profile/person/Chuck_Schumer">Chuck Schumer</a> ninefold.',
+            'The results were full of firsts. <a href="/profile/person/Abdul_El-Sayed">Abdul El-Sayed</a> won in Michigan to become the first Muslim elected to the Senate, and <a href="/profile/person/James_Talarico">James Talarico</a> became the first Democrat to win statewide in Texas since 1994. Their pages roughly tripled, to 5.6 and 3.2 million views, the fourth- and fifth-biggest gains of the month. <a href="/profile/person/Mary_Peltola">Mary Peltola</a> beat Dan Sullivan in Alaska, the last race to be called, and will be the first Alaska Native senator. <a href="/profile/person/Keisha_Lance_Bottoms">Keisha Lance Bottoms</a> became the first Black woman elected governor of any state, <a href="/profile/person/Xavier_Becerra">Xavier Becerra</a> the first Latino elected governor of California, <a href="/profile/person/Deb_Haaland">Deb Haaland</a> the first Native American woman elected governor anywhere, and Republican <a href="/profile/person/Byron_Donalds">Byron Donalds</a> Florida\'s first Black governor. <a href="/profile/person/Amy_Acton">Amy Acton</a> will be Ohio\'s first woman governor.',
+            'The most unexpected rise reached back to the 1870s. When <a href="/profile/person/Scott_Colom">Scott Colom</a> beat <a href="/profile/person/Cindy_Hyde-Smith">Cindy Hyde-Smith</a> in Mississippi, he became the state\'s first Black senator since Reconstruction, and the two men before him rose with him. <a href="/profile/person/Hiram_R._Revels">Hiram Revels</a>, the first Black member of the Senate, rose 27-fold, and <a href="/profile/person/Blanche_Bruce">Blanche Bruce</a>, the only formerly enslaved person ever to serve there, 43-fold. Both were chosen by the state legislature; Colom is the first chosen by Mississippi\'s voters.',
+            'Three days after the vote, President Trump named <a href="/profile/person/Stephen_Miller">Stephen Miller</a> White House chief of staff in place of <a href="/profile/person/Susie_Wiles">Susie Wiles</a>, and Miller rose almost fourteenfold. Transportation Secretary <a href="/profile/person/Sean_Duffy">Sean Duffy</a> rose 23-fold after a nationwide ground stop of flights, which he spent the following Sunday explaining on all five Sunday shows.',
+          ],
+        },
+        {
+          heading: "A New Bond, an Old Boss Out",
+          paragraphs: [
+            'Amazon MGM confirmed on November 16 that <a href="/profile/person/Robert_Pattinson">Robert Pattinson</a> will be the next James Bond. He rose tenfold to 5.6 million views. <a href="/profile/person/Daniel_Craig">Daniel Craig</a> and <a href="/profile/person/Pierce_Brosnan">Pierce Brosnan</a> rose with him, and his partner, <a href="/profile/person/Suki_Waterhouse">Suki Waterhouse</a>, rose sixfold.',
+            'The month\'s biggest gain belonged to <a href="/profile/person/Jensen_Huang">Jensen Huang</a>. Nvidia said on November 12 that its co-founder had resigned as chief executive after the disclosure of personal conduct that broke the company\'s code. His page went from 420,000 views to 8.5 million. Finance chief <a href="/profile/person/Colette_Kress">Colette Kress</a> became interim CEO, and AMD\'s <a href="/profile/person/Lisa_Su">Lisa Su</a>, a distant relative of Huang\'s and the name most often floated as his successor, rose sixfold.',
+            '<em>Grand Theft Auto VI</em> came out on November 19 and took $3.79 billion on its first day, the biggest entertainment launch on record. Rockstar\'s co-founders, <a href="/profile/person/Sam_Houser">Sam Houser</a> and <a href="/profile/person/Dan_Houser">Dan Houser</a>, rose with it, though Dan left the company in 2020 and wrote none of the game.',
+          ],
+        },
+        {
+          heading: "Courts and Scandals",
+          paragraphs: [
+            '<a href="/profile/person/Russell_Brand">Russell Brand</a> was convicted of rape and sexual assault on November 5 and sentenced to ten and a half years on November 9, a gain of 4.6 million views. The next day, an ITV News and <em>Guardian</em> investigation reported grooming allegations against <a href="/profile/person/David_Walliams">David Walliams</a>, which he denies. He rose almost sevenfold.',
+            'Paraguay\'s president, <a href="/profile/person/Santiago_Peña">Santiago Peña</a>, resigned on November 5 as Congress moved to remove him over the collapse of Ueno bank, and rose 18-fold. In China, <a href="/profile/person/Chen_Jining">Chen Jining</a>, the Communist Party secretary of Shanghai, was placed under investigation on November 24, the latest member of the Politburo to fall. He rose 22-fold, almost all of it on Chinese Wikipedia.',
+            'The month\'s sharpest relative rise was a sad one. Andorra goalkeeper <a href="/profile/person/Jesús_Owono">Jesús Owono</a> collided with Tenerife striker Jesús de Miguel in a Spanish second-division match on November 2, and de Miguel died the next day, aged 30. Owono\'s page rose more than 600-fold, and the federation later banned him for 12 matches.',
+          ],
+        },
+        {
+          heading: "Champions and Candidates",
+          paragraphs: [
+            '<a href="/profile/person/Kimi_Antonelli">Kimi Antonelli</a> clinched the Formula One title in Mexico City on November 1. At 20 he is the youngest champion in the sport\'s history and Italy\'s first since 1953. <a href="/profile/person/Marc_Márquez">Marc Márquez</a> went into the last races of the MotoGP season chasing a tenth world title, one more than <a href="/profile/person/Valentino_Rossi">Valentino Rossi</a>, and <a href="/profile/person/Mauricio_Pochettino">Mauricio Pochettino</a> left the US national team to take over Manchester United, rising 25-fold.',
+            'In Europe, Spain held a snap election on November 29, and <a href="/profile/person/Alberto_Núñez_Feijóo">Alberto Núñez Feijóo</a>\'s People\'s Party came first; <a href="/profile/person/Santiago_Abascal">Santiago Abascal</a> and <a href="/profile/person/Ada_Colau">Ada Colau</a> rose with him. Germany\'s governing parties nominated <a href="/profile/person/Ilse_Aigner">Ilse Aigner</a> on November 9 to become the country\'s first woman president, and the same day judo great <a href="/profile/person/Teddy_Riner">Teddy Riner</a> announced he will run for president of France. In Britain, <a href="/profile/person/Leigh_Francis">Leigh Francis</a>, Keith Lemon\'s creator, rose 21-fold as the late arrival on <em>I\'m a Celebrity</em>.',
+          ],
+        },
+        {
+          heading: "Farewells",
+          paragraphs: [
+            'As every month, the chart also counted its losses. <a href="/profile/person/Mike_Love">Mike Love</a>, the Beach Boys\' co-founder and only constant member, died of cardiac arrest on November 28 at 85. With just three days of November left, his page still rose sixfold. <a href="/profile/person/Andy_Taylor_(guitarist)">Andy Taylor</a>, Duran Duran\'s original guitarist, died of prostate cancer on November 23 at 65 and rose 32-fold. <a href="/profile/person/Stacy_Keach">Stacy Keach</a>, television\'s Mike Hammer, died on November 10 at 85, and WWE wrestler <a href="/profile/person/Bronson_Reed">Bronson Reed</a> on November 27 at 38, three weeks after he was hurt at Crown Jewel.',
+            'Ireland lost <a href="/profile/person/Ciara_Mageean">Ciara Mageean</a>, the 2024 European 1500m champion, to bowel cancer on November 1 at 34; her page rose almost a hundredfold. Chilean director <a href="/profile/person/Sebastián_Lelio">Sebastián Lelio</a>, who won an Oscar for <em>A Fantastic Woman</em>, died on November 6 at 52, and Detroit techno pioneer <a href="/profile/person/Juan_Atkins">Juan Atkins</a>, who gave the genre its name, died in Mexico City on the last day of October.',
+            'German-speaking Europe mourned <a href="/profile/person/Janosch">Janosch</a>, creator of the Tiger Duck, at 95, and <a href="/profile/person/Veruschka">Veruschka</a>, often called Germany\'s first supermodel, at 87. Italian director <a href="/profile/person/Tinto_Brass">Tinto Brass</a> died at 93. <a href="/profile/person/Phumzile_Mlambo-Ngcuka">Phumzile Mlambo-Ngcuka</a>, South Africa\'s first woman deputy president and later head of UN Women, died on November 20, and Grand Ayatollah <a href="/profile/person/Hossein_Wahid_Khorasani">Hossein Wahid Khorasani</a>, one of Shia Islam\'s most senior clerics, on November 17 at 105.',
+          ],
+        },
+        {
+          heading: "Coming Back Down",
+          paragraphs: [
+            'As usual, last month\'s headlines fell hardest. <a href="/profile/person/Christa_Pike">Christa Pike</a>, who survived Tennessee\'s failed attempt to execute her on September 30, lost about twelve million views. <a href="/profile/person/RJ_Mitte">RJ Mitte</a> and <a href="/profile/person/Patrick_Stewart">Patrick Stewart</a> fell back after their October deaths, as did <a href="/profile/person/Nana_Patekar">Nana Patekar</a>, <a href="/profile/person/Mike_Ditka">Mike Ditka</a>, and <a href="/profile/person/Fátima_Báñez">Fátima Báñez</a>, and <a href="/profile/person/Lizzie_Borden">Lizzie Borden</a> kept sliding.',
+            'Brazil\'s runoff faded fast: <a href="/profile/person/Luiz_Inácio_Lula_da_Silva">Lula</a>, <a href="/profile/person/Flávio_Bolsonaro">Flávio Bolsonaro</a>, and <a href="/profile/person/Jair_Bolsonaro">Jair Bolsonaro</a> each lost about 90 percent. So did October\'s Nobel laureates <a href="/profile/person/Navi_Pillay">Navi Pillay</a>, <a href="/profile/person/Anne_Carson">Anne Carson</a>, and <a href="/profile/person/Karl_Deisseroth">Karl Deisseroth</a>, Fort Hood gunman <a href="/profile/person/Nidal_Hasan">Nidal Hasan</a>, and <em>The Celebrity Traitors</em>\' <a href="/profile/person/Bella_Ramsey">Bella Ramsey</a> and <a href="/profile/person/Sebastian_Croft">Sebastian Croft</a>.',
+          ],
+        },
+      ],
+    },
+    newPeopleIntro: [
+      'Pantheon adds people once their Wikidata entries reach 15 sitelinks, and the US midterms lead this month\'s group. <a href="/profile/person/Abdul_El-Sayed">Abdul El-Sayed</a> arrives with articles in 47 Wikipedia language editions, more than anyone else, and <a href="/profile/person/James_Talarico">James Talarico</a> in 33. Mississippi\'s <a href="/profile/person/Scott_Colom">Scott Colom</a>, South Carolina\'s new senator <a href="/profile/person/Annie_Andrews">Annie Andrews</a>, and Ohio\'s <a href="/profile/person/Amy_Acton">Amy Acton</a> joined too, along with <a href="/profile/person/Susie_Wiles">Susie Wiles</a>, the chief of staff Stephen Miller replaced, and Nvidia\'s interim CEO, <a href="/profile/person/Colette_Kress">Colette Kress</a>.',
+      'Others arrive after a year of headlines abroad: Nepal\'s rapper-turned-prime minister <a href="/profile/person/Balen_Shah">Balen Shah</a> (39 editions), Hungary\'s president <a href="/profile/person/András_Baka">András Baka</a> and Colombia\'s president <a href="/profile/person/Abelardo_de_la_Espriella">Abelardo de la Espriella</a> (37 each), and <a href="/profile/person/Fatima_Ezzahra_El_Mansouri">Fatima Ezzahra El Mansouri</a>, Morocco\'s first woman prime minister (33). <a href="/profile/person/Garegin_II">Garegin II</a>, head of the Armenian Apostolic Church, joined as Armenia\'s government pushes to remove him, as did <a href="/profile/person/El_Mencho">El Mencho</a>, the cartel leader killed by the Mexican army in February, and <a href="/profile/person/Christa_Pike">Christa Pike</a>. <a href="/profile/person/Karl_Bushby">Karl Bushby</a> joined after walking home to Hull on November 2, 28 years after he set out from Chile on foot.',
+      'Some arrivals are simply overdue. Rockabilly pioneer <a href="/profile/person/Carl_Perkins">Carl Perkins</a>, Nepal\'s Crown Prince <a href="/profile/person/Dipendra_of_Nepal">Dipendra</a>, and 2025 economics laureate <a href="/profile/person/Philippe_Aghion">Philippe Aghion</a> already had articles in 41 editions each. As usual, the batch is heavy on actors (104) and footballers (79).',
+    ],
+    moverSummaries: {
+      "rising:Jensen_Huang":
+        "Jensen Huang was November's biggest mover. Nvidia's co-founder resigned as chief executive on November 12 after the disclosure of personal conduct that broke company rules, and his page rose twentyfold to 8.5 million views.",
+      "rising:Robert_Pattinson":
+        "Robert Pattinson rose tenfold to 5.6 million views after Amazon MGM confirmed on November 16 that he will be the next James Bond.",
+      "rising:Russell_Brand":
+        "Russell Brand added 4.6 million views as he was convicted of rape and sexual assault and, on November 9, sentenced to ten and a half years in prison.",
+      "falling:Christa_Pike":
+        "Christa Pike was November's steepest faller, losing about twelve million views as attention to Tennessee's failed attempt to execute her on September 30 faded.",
+      "falling:RJ_Mitte":
+        "RJ Mitte fell by 94 percent from October, when the Breaking Bad actor's death at 34 made him the month's biggest mover.",
+      "falling:Patrick_Stewart":
+        "Patrick Stewart lost almost five million views as the surge that followed his death in late October eased.",
+    },
+  },
   "2026-10": {
     headline: "The Nobel Effect",
     subhead:
@@ -294,7 +387,34 @@ const EDITION_META = {
 const editionCache = new Map();
 let editionKeysPromise;
 
-export async function getEdition(year, month) {
+// Register an issue here once its complete set of translations is published.
+const editionTranslations = {
+  "2026-11": locale => import(`./translations/2026-11/${locale}.json`),
+};
+
+export function editionLocales(key) {
+  return editionTranslations[key] ? SUPPORTED_LOCALES : [DEFAULT_LOCALE];
+}
+
+async function getEditionCopy(key, locale) {
+  const language = editionLocales(key).includes(locale) ? locale : DEFAULT_LOCALE;
+  const [labels, copy] = await Promise.all([
+    import(`./translations/${language}.json`),
+    language === DEFAULT_LOCALE ? null : editionTranslations[key](language),
+  ]);
+  return {labels: labels.default, copy: copy?.default, language};
+}
+
+export async function getEditionPromo(key, locale) {
+  const [{labels, copy, language}, heroImage] = await Promise.all([
+    getEditionCopy(key, locale),
+    resolveHeroImage(key),
+  ]);
+  const {headline, teaser, subhead, heroAlt} = copy || EDITION_META[key];
+  return {labels, language, headline, teaser: teaser || subhead, heroAlt, heroImage};
+}
+
+export async function getEdition(year, month, locale = DEFAULT_LOCALE) {
   const monthNum = monthToNum(month);
   if (!monthNum) return null;
 
@@ -303,13 +423,39 @@ export async function getEdition(year, month) {
     editionCache.set(key, loadEdition(key));
   }
 
-  // Resolve the hero outside the cache: it is usually added after the edition
-  // first loads, and a cached "no hero" would hide it until a restart.
-  const [edition, heroImage] = await Promise.all([
+  // Resolve the images outside the cache: they are usually added after the
+  // edition first loads, and a cached "no hero" would hide them until a restart.
+  const [edition, heroImage, shareImage] = await Promise.all([
     editionCache.get(key),
     resolveHeroImage(key),
+    resolveShareImage(key),
   ]);
-  return edition ? {...edition, heroImage} : edition;
+  if (!edition) return null;
+  const {labels, copy, language} = await getEditionCopy(key, locale);
+  const result = {...edition, key, heroImage, shareImage, labels, language};
+  if (!copy) return result;
+  const translateRows = rows => rows.map(row => ({
+    ...row,
+    description: copy.descriptions[row.description] || row.description,
+  }));
+  return {
+    ...result,
+    headline: copy.headline,
+    subhead: copy.subhead,
+    heroAlt: copy.heroAlt,
+    editorial: copy.editorial,
+    newPeopleIntro: copy.newPeopleIntro,
+    movers: edition.movers.map(person => ({
+      ...person,
+      summary: copy.moverSummaries[`${person.direction}:${person.slug}`],
+    })),
+    trends: translateRows(edition.trends),
+    fallers: translateRows(edition.fallers),
+    newPeople: edition.newPeople.map(person => ({
+      ...person,
+      occupation: copy.occupations[person.occupation] || person.occupation,
+    })),
+  };
 }
 
 export async function getAllEditionKeys() {
@@ -320,8 +466,10 @@ export async function getAllEditionKeys() {
   return editionKeysPromise;
 }
 
-export async function getEditionHeroImage(key) {
-  return resolveHeroImage(key);
+/** Public path of an edition, e.g. "2026-11" -> "/monthly/2026/november". */
+export function editionPath(key) {
+  const [year, monthNum] = key.split("-");
+  return `/monthly/${year}/${MONTH_NAMES[Number(monthNum) - 1]}`;
 }
 
 async function loadEdition(key) {
@@ -349,7 +497,6 @@ async function loadEdition(key) {
       .sort((a, b) => a.diff - b.diff || b.anomalyScore - a.anomalyScore);
 
     const meta = buildEditionMeta(key, year, monthNum);
-    const topRiser = risers[0] || null;
 
     return {
       year,
@@ -357,8 +504,9 @@ async function loadEdition(key) {
       monthNum,
       headline: meta.headline,
       subhead: meta.subhead,
+      heroAlt: meta.heroAlt || null,
+      published: meta.published || null,
       editorial: meta.editorial,
-      stats: buildStats(topRiser),
       movers: [
         ...buildMovers(risers.slice(0, 3), "rising", monthNum, meta),
         ...buildMovers(fallers.slice(0, 3), "falling", monthNum, meta),
@@ -437,16 +585,25 @@ async function buildArchive() {
     return {
       year,
       month: MONTH_NAMES[monthNum - 1],
-      label: `${formatMonthName(year, monthNum, "short").toUpperCase()} ${year}`,
+      key,
+      locales: editionLocales(key),
     };
   });
 }
 
+// Heroes keep their transparent edges (WebP or PNG); share cards are 1200×630
+// JPEGs flattened onto the page colour for Open Graph and Twitter.
 async function resolveHeroImage(key) {
-  const extensions = ["jpg", "jpeg", "png"];
+  return findImage(`${key}-hero`, ["webp", "jpg", "jpeg", "png"]);
+}
 
+async function resolveShareImage(key) {
+  return findImage(`${key}-share`, ["jpg", "jpeg", "png"]);
+}
+
+async function findImage(basename, extensions) {
   for (const ext of extensions) {
-    const filename = `${key}-hero.${ext}`;
+    const filename = `${basename}.${ext}`;
     const filepath = path.join(MONTHLY_IMAGE_DIR, filename);
 
     try {
@@ -489,24 +646,6 @@ function buildEditionMeta(key, year, monthNum) {
   };
 }
 
-function buildStats(topRiser) {
-  if (!topRiser) {
-    return {
-      anomalyScore: "0.00x",
-      anomalyLabel: "Anomaly Score",
-      globalVisibility: "0",
-      globalVisibilityLabel: "Global Visibility",
-    };
-  }
-
-  return {
-    anomalyScore: `${topRiser.ratio.toFixed(2)}x`,
-    anomalyLabel: "Anomaly Score",
-    globalVisibility: formatCompactViews(topRiser.diff),
-    globalVisibilityLabel: "Global Visibility",
-  };
-}
-
 function buildMovers(rows, direction, monthNum, meta) {
   const monthLabel = formatMonthName(2000, monthNum, "long");
 
@@ -514,7 +653,6 @@ function buildMovers(rows, direction, monthNum, meta) {
     ...row,
     name: row.title,
     direction,
-    diffLabel: formatDiffLabel(row.diff, direction),
     score: row.anomalyScore,
     rank: index + 1,
     summary:
@@ -529,11 +667,6 @@ function buildMoverSummary(row, direction, monthLabel) {
   }
 
   return `${row.title} fell from ${formatCompactViews(row.prevViews)} to ${formatCompactViews(row.latestViews)} in ${monthLabel}, shedding ${formatCompactViews(Math.abs(row.diff))} after the prior month's spike.`;
-}
-
-function formatDiffLabel(diff, direction) {
-  const value = formatCompactViews(Math.abs(diff));
-  return direction === "rising" ? `${value} Diff` : `${value} Loss`;
 }
 
 function formatCompactViews(value) {

@@ -142,7 +142,8 @@
 
 /* ---- MAIN CONTENT ---- */
 .monthly-content {
-  padding: 3rem 0 4rem 3rem;
+  padding-block: 3rem 4rem;
+  padding-inline-start: 3rem;
   min-width: 0;
 }
 
@@ -629,6 +630,7 @@
 
 .monthly-deepdive-controls {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
   margin-bottom: 1.5rem;
@@ -678,6 +680,10 @@
   border-color: var(--colorDark);
 }
 
+.monthly-table-scroll {
+  overflow-x: auto;
+}
+
 .monthly-table {
   width: 100%;
   border-collapse: collapse;
@@ -690,13 +696,13 @@
   text-transform: uppercase;
   letter-spacing: 0.08rem;
   color: var(--colorTan);
-  text-align: left;
+  text-align: start;
   padding: 0.75rem 0.75rem 0.75rem 0;
   border-bottom: 1px solid var(--colorCardboard);
 }
 
 .monthly-table th.align-right {
-  text-align: right;
+  text-align: end;
 }
 
 .monthly-table td {
@@ -709,7 +715,7 @@
 }
 
 .monthly-table td.align-right {
-  text-align: right;
+  text-align: end;
 }
 
 .monthly-table-rank {
@@ -916,6 +922,19 @@
 }
 
 /* ---- SECTION DIVIDER ---- */
+.monthly-ad {
+  max-width: 728px;
+  margin: 0 auto 2rem;
+}
+
+.monthly-ad .adsbygoogle {
+  height: 90px;
+}
+
+.monthly-ad:has([data-ad-status="unfilled"]) {
+  display: none;
+}
+
 .monthly-divider {
   border: none;
   border-top: 1px solid var(--colorCardboard);

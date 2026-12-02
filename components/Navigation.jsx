@@ -323,12 +323,12 @@ export default function Navigation() {
             <ul className="sub-items">
               <li>
                 <Link href={`/${lang}/news`} className="item-link">
-                  Daily
+                  {t.nav.daily}
                 </Link>
               </li>
               <li>
                 <Link href={`/${lang}/monthly`} className="item-link">
-                  Monthly
+                  {t.nav.monthly}
                 </Link>
               </li>
             </ul>
@@ -549,12 +549,12 @@ export default function Navigation() {
               <ul className="sub-items">
                 <li>
                   <a href={`/${lang}/news`} className="item-link">
-                    Daily
+                    {t.nav.daily}
                   </a>
                 </li>
                 <li>
                   <a href={`/${lang}/monthly`} className="item-link">
-                    Monthly
+                    {t.nav.monthly}
                   </a>
                 </li>
               </ul>

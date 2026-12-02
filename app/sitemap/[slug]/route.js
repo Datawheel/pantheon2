@@ -1,4 +1,5 @@
 import {occupationGroups, occupationPairPaths} from "@/app/utils/comparisonSitemaps";
+import {editionLocales, editionPath, getAllEditionKeys} from "@/components/monthly/data/editions";
 import {BASE_API, REVALIDATE_PERIODS} from "@/app/constants";
 import {SUPPORTED_LOCALES, DEFAULT_LOCALE} from "@/app/locales";
 import {
@@ -87,12 +88,17 @@ const STATIC_PATHS = [
   "/about/terms",
 ];
 
-function generateStaticSitemap() {
+async function generateStaticSitemap() {
   const entries = [];
   for (const locale of SUPPORTED_LOCALES) {
     const prefix = `${SITE_URL}${localePrefix(locale)}`;
     for (const path of STATIC_PATHS) {
       entries.push(buildUrlEntry(`${prefix}${path}`));
+    }
+  }
+  for (const key of await getAllEditionKeys()) {
+    for (const locale of editionLocales(key)) {
+      entries.push(buildUrlEntry(`${SITE_URL}${localePrefix(locale)}${editionPath(key)}`));
     }
   }
   return entries;
@@ -292,7 +298,7 @@ export async function GET(request, context) {
 
   let entries;
   if (parsed.type === "static") {
-    entries = generateStaticSitemap();
+    entries = await generateStaticSitemap();
   } else if (parsed.type === "birthdays") {
     entries = generateBirthdaySitemap();
   } else if (parsed.type === "news") {

@@ -9,9 +9,25 @@ import {getTranslations} from "@/app/translations";
 import HomeSearch from "@/components/home/HomeSearch";
 import {localizePersonGroups} from "@/app/utils/personLocalization";
 import {fetchTrendReasons} from "@/app/utils/trendReasons";
-import {getEditionHeroImage} from "@/components/monthly/data/editions";
+import {buildCanonical, buildLanguageAlternates, localizePath} from "@/app/utils/hreflang";
+import {formatEditionDate} from "@/components/monthly/formatEditionDate";
+import {editionPath, getEditionPromo} from "@/components/monthly/data/editions";
 const baseUrl = process.env.URL || "https://pantheon.world";
 const apiBaseUrl = process.env.BASE_API || "https://api.pantheon.world";
+
+const promotedIssue = "2026-11";
+
+export async function generateMetadata({params}) {
+  const {locale} = await params;
+  const {home} = getTranslations(locale);
+  return {
+    title: locale === DEFAULT_LOCALE
+      ? "Pantheon — Explore the Most Memorable People in History | 85,000+ Biographies"
+      : `Pantheon — ${home.tagline}`,
+    description: home.subtitle,
+    alternates: {canonical: buildCanonical(locale, ""), languages: buildLanguageAlternates("")},
+  };
+}
 
 export default async function Home(props) {
   const params = await props.params;
@@ -27,7 +43,7 @@ export default async function Home(props) {
   const date30DaysAgo = dayjs().subtract(30, "day").format("YYYY-MM-DD");
 
   // Latest Pantheon Monthly edition promoted on the homepage
-  const latestEditionHero = await getEditionHeroImage("2026-10");
+  const promo = await getEditionPromo(promotedIssue, lang);
 
   // Fetch initial data server-side using the URL locale
   const trendingAll = await fetch(
@@ -118,10 +134,6 @@ export default async function Home(props) {
 
   return (
     <div className="container">
-      <title>
-        Pantheon — Explore the Most Memorable People in History | 85,000+
-        Biographies
-      </title>
       <img
         className="bg-design"
         src="/images/home/printing.png"
@@ -168,30 +180,25 @@ export default async function Home(props) {
         </div>
       </div>
 
-      {/* Pantheon Monthly callout. Late in the month, comment this block and
-          the getEditionHeroImage call above out to hide it. */}
-      {/* <Link href={`/${lang}/monthly/2026/october`} className="monthly-callout">
-        {latestEditionHero && (
+      <Link href={localizePath(promo.language, editionPath(promotedIssue))} className="monthly-callout">
+        {promo.heroImage && (
           <div className="monthly-callout-image">
-            <img src={latestEditionHero} alt="October 2026 Pantheon Monthly" />
+            <img src={promo.heroImage} alt={promo.heroAlt} />
           </div>
         )}
         <div className="monthly-callout-body">
-          <span className="monthly-callout-badge">New Edition</span>
+          <span className="monthly-callout-badge">{promo.labels.newEdition}</span>
           <h2 className="monthly-callout-title">
-            Pantheon Monthly: October 2026
+            {promo.labels.publication} · {formatEditionDate(promotedIssue, lang)}
           </h2>
           <p className="monthly-callout-description">
-            The Nobel Effect &mdash; Nobel week sent Navi Pillay up nearly
-            400-fold and brought most of this year&apos;s laureates into Pantheon,
-            while RJ Mitte and Patrick Stewart had the month&apos;s biggest gains
-            and Brazil and Israel went to the polls.
+            {promo.headline} — {promo.teaser}
           </p>
           <span className="monthly-callout-link">
-            Read the October Edition &rarr;
+            {promo.labels.readEdition} {lang === "ar" ? "←" : "→"}
           </span>
         </div>
-      </Link> */}
+      </Link>
 
       <TrendingGrid
         title={t.home.trendingProfiles}
