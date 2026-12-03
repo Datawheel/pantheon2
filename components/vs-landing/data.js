@@ -3,6 +3,26 @@ import {BASE_API, REVALIDATE_PERIODS} from "@/app/constants";
 import {safeFetchArray, safeFetchArrayPaged} from "@/app/utils/safeFetch";
 import {VS_MIN_PEOPLE} from "@/components/occupation-country/vs";
 
+// Hand-picked pairs, each with prepared cutout portraits (see portraits.js).
+// Occupation pages list their pair first among the suggested matchups.
+export const FEATURED_MATCHUPS = [
+  ["", "france", "japan"],
+  ["soccer-player", "argentina", "brazil"],
+  ["composer", "austria", "germany"],
+  ["", "germany", "italy"],
+  ["painter", "france", "italy"],
+  ["architect", "russia", "switzerland"],
+  ["physicist", "germany", "united-kingdom"],
+  ["writer", "france", "russia"],
+  ["", "argentina", "brazil"],
+  ["film-director", "japan", "united-states"],
+  ["tennis-player", "spain", "switzerland"],
+  ["singer", "egypt", "lebanon"],
+  ["philosopher", "germany", "greece"],
+  ["fashion-designer", "france", "italy"],
+  ["chess-player", "india", "russia"],
+];
+
 // Matchups shown on the landing change every day. They are drawn from pairs
 // big enough to be worth a page: each side needs FEATURE_MIN_PEOPLE in the
 // occupation (or FEATURE_MIN_BORN overall), and the two sides must be within

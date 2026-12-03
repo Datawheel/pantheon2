@@ -833,18 +833,18 @@
         }
 
         &:hover {
-          color: var(--rankGold);
+          color: var(--rankGold, #8a6f3c);
           border-bottom: 1px solid transparent;
         }
 
         &.active {
-          color: var(--rankGold);
+          color: var(--rankGold, #8a6f3c);
           font-weight: 700;
-          border: 1px solid var(--rankGoldSoft);
-          background: var(--rankPaper);
+          border: 1px solid var(--rankGoldSoft, #b39a63);
+          background: var(--rankPaper, #fdfcf9);
 
           &:hover {
-            border: 1px solid var(--rankGoldSoft);
+            border: 1px solid var(--rankGoldSoft, #b39a63);
           }
         }
       }
@@ -905,7 +905,7 @@
 
     &:focus {
       outline: none;
-      border-color: var(--rankGoldSoft);
+      border-color: var(--rankGoldSoft, #b39a63);
     }
   }
 
