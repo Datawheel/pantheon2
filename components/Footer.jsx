@@ -237,6 +237,7 @@ const Footer = () => {
               className="logoCL"
               src="/images/logos/logo_CL.svg"
               alt="CL"
+              style={{objectFit: "contain"}}
             />
           </a>
         </li>

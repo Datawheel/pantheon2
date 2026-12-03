@@ -7,19 +7,12 @@ import {initEChart} from "@/components/utils/echarts";
 // compareValueTitle is the legacy English fallback kept for other callers.
 const MemMetricsBullet = ({value, compareValue, compareValueTitle, compareLabel}) => {
   const chartRef = useRef(null);
-  const chartInstanceRef = useRef(null);
 
   useEffect(() => {
     if (!chartRef.current) return;
 
-    // Dispose previous instance if exists
-    if (chartInstanceRef.current) {
-      chartInstanceRef.current.dispose();
-    }
-
-    // Initialize chart
+    // The cleanup below disposes this instance before the effect runs again.
     const chart = initEChart(chartRef.current);
-    chartInstanceRef.current = chart;
 
     const markLine = compareValue
       ? {

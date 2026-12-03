@@ -70,7 +70,9 @@ export default function WhyTrending({
           <div className="reason-header">
             <h3>{t.trending.whyTrending.replace("{name}", person.name)}</h3>
           </div>
-          <p dangerouslySetInnerHTML={{__html: reasonHtml}} />
+          {/* A div, not a p: the markdown output brings its own <p> tags,
+              and a <p> inside a <p> breaks hydration. */}
+          <div className="reason-text" dangerouslySetInnerHTML={{__html: reasonHtml}} />
           {citations.length > 0 && (
             <div className="citations-container">
               <h4>{t.trending.references}</h4>

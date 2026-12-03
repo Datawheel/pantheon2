@@ -62,6 +62,7 @@ export default function Intro({
               alt={t("iconPlace")}
               width={24}
               height={24}
+              style={{objectFit: "contain"}}
             />
             {place.place}
           </h3>

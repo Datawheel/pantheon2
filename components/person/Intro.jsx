@@ -201,6 +201,7 @@ const Intro = ({
               alt="Icon of person"
               width={24}
               height={24}
+              style={{objectFit: "contain"}}
             />{" "}
             {person.name}
           </h3>
