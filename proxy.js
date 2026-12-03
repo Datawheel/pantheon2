@@ -13,6 +13,28 @@ const ASSET_EXT_RE =
 // which Google treats as non-canonical and keeps indexing the prefixed URL.
 const DEFAULT_LOCALE_PREFIX_RE = /^\/en(?=\/|$)/;
 
+// The yearbook opens on a random year. Picking it here, before any page
+// renders, sends a client navigation straight to that year; a redirect() in
+// the page first showed the empty /game/yearbook route for a moment.
+const YEARBOOK_RE = new RegExp(`^(?:/(${routing.locales.join("|")}))?/game/yearbook/?$`);
+const YEARBOOK_FIRST = 1900;
+const YEARBOOK_LAST = 2020;
+
+function rememberEnglish(response) {
+  // next-intl uses a NEXT_LOCALE cookie to remember the user's preference
+  // under localePrefix: "as-needed". Without explicitly updating it here,
+  // the unprefixed URL we redirect to would fall back to whatever locale
+  // the cookie holds — so visiting /en/foo from a previously-set non-en
+  // session would bounce back to the saved locale. Set the cookie to "en"
+  // alongside the redirect so the language actually switches.
+  response.cookies.set("NEXT_LOCALE", "en", {
+    path: "/",
+    sameSite: "lax",
+    maxAge: 60 * 60 * 24 * 365,
+  });
+  return response;
+}
+
 export function proxy(request) {
   const url = new URL(request.url);
   const {pathname} = url;
@@ -36,22 +58,21 @@ export function proxy(request) {
   const host = request.headers.get("host") || "";
   const isDevHost = host.startsWith("dev.pantheon.world");
 
+  const yearbook = pathname.match(YEARBOOK_RE);
+  if (yearbook) {
+    const locale = yearbook[1];
+    const year = YEARBOOK_FIRST + Math.floor(Math.random() * (YEARBOOK_LAST - YEARBOOK_FIRST + 1));
+    // English is unprefixed, so /en/game/yearbook goes there in one hop too.
+    const prefix = locale && locale !== "en" ? `/${locale}` : "";
+    const redirect = NextResponse.redirect(new URL(`${prefix}/game/yearbook/${year}${url.search}`, url), 307);
+    redirect.headers.set("Cache-Control", "no-store");
+    return locale === "en" ? rememberEnglish(redirect) : redirect;
+  }
+
   if (DEFAULT_LOCALE_PREFIX_RE.test(pathname)) {
     const stripped = pathname.replace(DEFAULT_LOCALE_PREFIX_RE, "") || "/";
     const target = new URL(stripped + url.search, url);
-    const redirect = NextResponse.redirect(target, 301);
-    // next-intl uses a NEXT_LOCALE cookie to remember the user's preference
-    // under localePrefix: "as-needed". Without explicitly updating it here,
-    // the unprefixed URL we redirect to would fall back to whatever locale
-    // the cookie holds — so visiting /en/foo from a previously-set non-en
-    // session would bounce back to the saved locale. Set the cookie to "en"
-    // alongside the redirect so the language actually switches.
-    redirect.cookies.set("NEXT_LOCALE", "en", {
-      path: "/",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 365,
-    });
-    return redirect;
+    return rememberEnglish(NextResponse.redirect(target, 301));
   }
 
   // Run i18n for everything else (including slugs with dots, e.g. Michael_J._Fox)
