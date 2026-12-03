@@ -10,7 +10,7 @@ import {
   getDeathsTranslations,
 } from "@/app/deathsTranslations";
 import {SUPPORTED_LOCALES} from "@/app/locales";
-import {attachErrorWatch, goto, expectProfileLoaded, expectContent} from "./helpers.js";
+import {attachErrorWatch, goto, expectProfileLoaded, expectContent, serverPath} from "./helpers.js";
 
 /**
  * i18n spot-check. localePrefix is "as-needed" (i18n/routing.js): English has
@@ -291,7 +291,7 @@ test("Chinese deaths page localizes copy, entities, dates, links, and metadata",
   const ogImage = page.locator("meta[property='og:image']");
   await expect(ogImage)
     .toHaveAttribute("content", /\/api\/screenshot\/deaths\?year=2026&lang=zh/);
-  const ogResponse = await request.get(await ogImage.getAttribute("content"));
+  const ogResponse = await request.get(serverPath(await ogImage.getAttribute("content")));
   expect(ogResponse.ok()).toBe(true);
   expect(ogResponse.headers()["content-type"]).toContain("image/png");
 
@@ -327,7 +327,7 @@ test("Chinese place profile localizes entities, copy, links, and metadata", asyn
   const ogUrl = await page.locator("meta[property='og:image']")
     .getAttribute("content");
   expect(ogUrl).toContain("/api/screenshot/place?id=washington-dc&lang=zh");
-  const ogResponse = await request.get(ogUrl);
+  const ogResponse = await request.get(serverPath(ogUrl));
   expect(ogResponse.ok()).toBe(true);
   expect(ogResponse.headers()["content-type"]).toContain("image/png");
   watch.assertClean();
@@ -357,7 +357,7 @@ test("Dutch country profile localizes entities, copy, links, and metadata", asyn
   const ogUrl = await page.locator("meta[property='og:image']")
     .getAttribute("content");
   expect(ogUrl).toContain("/api/screenshot/country?id=france&lang=nl");
-  const ogResponse = await request.get(ogUrl);
+  const ogResponse = await request.get(serverPath(ogUrl));
   expect(ogResponse.ok()).toBe(true);
   expect(ogResponse.headers()["content-type"]).toContain("image/png");
   watch.assertClean();

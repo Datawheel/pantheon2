@@ -225,6 +225,26 @@ for (const {path, expected} of EN_REDIRECT_CASES) {
   });
 }
 
+// The yearbook's random year is picked in the proxy, in one uncached hop, so a
+// client navigation never renders the empty /game/yearbook route first.
+test("yearbook redirects straight to a random year, keeping the language", async ({playwright, baseURL}) => {
+  const ctx = await playwright.request.newContext({baseURL, maxRedirects: 0});
+  try {
+    for (const [path, target] of [
+      ["/game/yearbook", /^\/game\/yearbook\/(19\d\d|20[0-2]\d)$/],
+      ["/en/game/yearbook", /^\/game\/yearbook\/(19\d\d|20[0-2]\d)$/],
+      ["/fr/game/yearbook", /^\/fr\/game\/yearbook\/(19\d\d|20[0-2]\d)$/],
+    ]) {
+      const res = await ctx.get(path);
+      expect(res.status(), path).toBe(307);
+      expect(new URL(res.headers()["location"], baseURL).pathname, path).toMatch(target);
+      expect(res.headers()["cache-control"]).toBe("no-store");
+    }
+  } finally {
+    await ctx.dispose();
+  }
+});
+
 // /news date metadata ---------------------------------------------------------
 
 test("news with past date: self-canonical, date-specific title", async ({request: req}) => {
@@ -249,6 +269,32 @@ test("news with ?model= only drops model from canonical", async ({request: req})
 test("bare /news canonicalises to /news", async ({request: req}) => {
   const res = await req.get("/news");
   expect(extractCanonical(await res.text())).toMatch(/\/news$/);
+});
+
+test("news shares a dated card of the day's trending people", async ({request: req}) => {
+  const meta = (html, attr, key) =>
+    html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`))?.[1]?.replaceAll("&amp;", "&");
+  for (const [path, card] of [
+    ["/news", /\/api\/screenshot\/news\?date=\d{4}-\d{2}-\d{2}&lang=en$/],
+    ["/es/news?date=2025-05-20", /\/api\/screenshot\/news\?date=2025-05-20&lang=es$/],
+  ]) {
+    const html = await (await req.get(path)).text();
+    const image = meta(html, "property", "og:image");
+    expect(image, `${path} og:image`).toMatch(card);
+    // Slack and Discord skip the preview without the size and large card.
+    expect(meta(html, "property", "og:image:width")).toBe("1200");
+    expect(meta(html, "property", "og:image:height")).toBe("630");
+    expect(meta(html, "name", "twitter:card")).toBe("summary_large_image");
+    // The card's host comes from the site URL setting, so fetch its path here.
+    const {pathname, search} = new URL(image);
+    const response = await req.get(pathname + search);
+    expect(response.status(), `${path} card`).toBe(200);
+    expect(response.headers()["content-type"]).toContain("image/png");
+  }
+  // Arabic is drawn separately (Satori can't shape it).
+  const arabic = await req.get("/api/screenshot/news?lang=ar");
+  expect(arabic.status()).toBe(200);
+  expect((await req.get("/api/screenshot/news?date=bogus")).status()).toBe(400);
 });
 
 test("news has no robots noindex on any variant", async ({request: req}) => {

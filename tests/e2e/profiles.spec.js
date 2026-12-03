@@ -131,11 +131,12 @@ test("occupation-country overlapping lives includes living people", async ({page
   });
 
   await expect(section).toBeVisible();
+  // Brazil only reaches ten film directors born since 1700 if the living ones count.
   await expect(section.locator(".section-body > p")).toContainText(
-    "10 most globally memorable Film Directors",
+    "The lifespans of the 10 most famous",
   );
   await expect(
-    section.getByRole("img", {name: "Lifespans of the Top 10 Film Directors"}),
+    section.getByRole("img", {name: "Lifespans of the top 10"}),
   ).toBeVisible();
   watch.assertClean();
 });
@@ -145,7 +146,7 @@ test("occupation-country rankings link uses the canonical occupation ID", async 
   await goto(page, "/es/profile/occupation/soccer-player/country/spain");
 
   await expect(
-    page.locator(".top-10-intro a[href*='/explore/rankings']"),
+    page.locator("a.oc-button[href*='/explore/rankings']"),
   ).toHaveAttribute(
     "href",
     "/es/explore/rankings?show=people&years=-3501,2025&place=esp&occupation=SOCCER%20PLAYER",

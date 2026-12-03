@@ -94,13 +94,36 @@ export async function expectNotFound(page, path) {
 
 /**
  * Assert an entity profile page loaded WITH data: every entity Header renders
- * <h1 class="profile-name"> with the entity's name/year. Empty fallbacks (from
- * safeFetch swallowing a failed fetch) would leave it blank.
+ * <h1 class="profile-name"> with the entity's name/year (occupation × country
+ * pages use <h1 class="oc-title">). Empty fallbacks (from safeFetch swallowing
+ * a failed fetch) would leave it blank.
  */
 export async function expectProfileLoaded(page) {
-  const name = page.locator("h1.profile-name");
+  const name = page.locator("h1.profile-name, h1.oc-title");
   await expect(name).toBeVisible();
   await expect(name).not.toHaveText(/^\s*$/);
+}
+
+/**
+ * The path and query of an absolute URL from page metadata. og:image URLs use
+ * the configured site address (URL in .env.local), which isn't necessarily the
+ * server under test, so request the path from BASE_URL instead.
+ */
+export function serverPath(url) {
+  const {pathname, search} = new URL(url);
+  return pathname + search;
+}
+
+/**
+ * Open the header language menu. goto() returns at DOMContentLoaded, before
+ * React has hydrated the header, and a click that lands before then is lost.
+ * Click until the button reports the menu open.
+ */
+export async function openLanguageMenu(trigger) {
+  await expect(async () => {
+    if (await trigger.getAttribute("aria-expanded") !== "true") await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true", {timeout: 1_000});
+  }).toPass({timeout: 15_000});
 }
 
 /**

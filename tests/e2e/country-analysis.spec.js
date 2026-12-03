@@ -28,8 +28,9 @@ test("Germany and Guyana show independent occupation rankings and comparable pla
   await expect(guyanaCounts.locator("li").first()).toContainText("Politicians");
   const cricket = guyanaRca.locator("li").first();
   await expect(cricket).toContainText("Cricketers");
-  await expect(cricket.locator(".analysis-value small")).toHaveText("1 / 29");
-  await expect(cricket.locator(".analysis-value strong")).toHaveText("20.7×");
+  // Guyana has one cricketer; its total grows as new people are added.
+  await expect(cricket.locator(".analysis-value small")).toHaveText(/^1 \/ \d+$/);
+  await expect(cricket.locator(".analysis-value strong")).toHaveText(/^\d+(\.\d)?×$/);
   await expect(cricket.getByRole("link", {name: "Cricketers"}))
     .toHaveAttribute("href", "/profile/occupation/cricketer/country/guyana");
   await expect(cricket.locator(".analysis-people").getByRole("link"))
@@ -57,7 +58,7 @@ test("Germany and Guyana show independent occupation rankings and comparable pla
   await expect(politicianLead).toContainText("Germany");
   // Counts link to the occupation's list in that country; empty fields don't.
   const politicians = occupations.getByRole("row", {name: /^Politicians/});
-  await expect(politicians.getByRole("link", {name: "Politicians · Guyana: 12"}))
+  await expect(politicians.getByRole("link", {name: /^Politicians · Guyana: \d+$/}))
     .toHaveAttribute("href", "/profile/occupation/politician/country/guyana");
   await expect(occupations.getByRole("row", {name: /^Chemists /}).getByRole("link")).toHaveCount(1);
 
@@ -84,13 +85,20 @@ test("Germany and Guyana show independent occupation rankings and comparable pla
   const distinctGermany = await births.locator(".place-stats").first().locator("dd").nth(1).textContent();
   expect(Number(distinctGermany.replaceAll(",", ""))).toBeGreaterThan(1000);
   const leadingPlace = block => block.locator(".analysis-panel").last().locator("li").first();
+  // A place's share is its count over the country's total, and Guyana's top
+  // share is the peak. The counts change as people are added, so check that
+  // they agree rather than their values.
+  const expectLeadingShare = async block => {
+    const fraction = leadingPlace(block).locator("small");
+    await expect(fraction).toHaveText(/^\d+ \/ \d+$/);
+    const [count, total] = (await fraction.textContent()).split(" / ").map(Number);
+    const share = `${Math.round(100 * count / total)}%`;
+    await expect(leadingPlace(block).locator("strong")).toHaveText(share);
+    await expect(block.locator(".place-peak strong")).toHaveText(`Guyana (${share})`);
+  };
   await expect(leadingPlace(births).getByRole("link")).toHaveAttribute("href", "/profile/place/georgetown-guyana");
-  await expect(leadingPlace(births).locator("small")).toHaveText("15 / 29");
-  await expect(births.locator(".place-peak strong")).toHaveText("Guyana (52%)");
-  const deaths = geography.locator(".analysis-block").last();
-  await expect(deaths.locator(".place-peak strong")).toHaveText("Guyana (75%)");
-  await expect(leadingPlace(deaths).locator("small")).toHaveText("3 / 4");
-  await expect(leadingPlace(deaths).locator("strong")).toHaveText("75%");
+  await expectLeadingShare(births);
+  await expectLeadingShare(geography.locator(".analysis-block").last());
 });
 
 test("occupation comparisons end with the pair in other fields, other opponents and full lists", async ({page}) => {

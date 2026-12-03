@@ -86,22 +86,32 @@ test('VS hero showcase: pills select clickable matchups and stop rotation', asyn
   await page.goto('/vs');
   const tabs = page.getByRole('tab');
   const slide = page.locator('.arena-slide');
-  await expect(tabs).toHaveText(['All occupations', 'Soccer Players', 'Composers', 'Physicists']);
+  // The matchups change every day: a pair of countries first, then three occupations.
+  await expect(tabs).toHaveCount(4);
+  await expect(tabs.first()).toHaveText('All occupations');
   await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
-  await expect(slide).toHaveAttribute('href', '/profile/country/france/vs/japan');
-  await expect(slide).toHaveAccessibleName('France vs Japan');
+  await expect(slide).toHaveAttribute('href', /^\/profile\/country\/[^/]+\/vs\/[^/]+$/);
+  await expect(slide).toHaveAccessibleName(/^\S.* vs \S.*$/);
   // The active pill's fill is the rotation timer.
   await expect(page.locator('.arena-pill-fill')).toHaveCSS('animation-name', 'arena-progress');
-  await page.getByRole('tab', {name: 'Soccer Players'}).click();
-  await expect(slide).toHaveAttribute('href', '/profile/occupation/soccer-player/country/argentina/vs/brazil');
-  // Occupation matchups take their domain's pastel (sports).
-  expect(await slide.evaluate(n => getComputedStyle(n).backgroundColor)).toBe('rgb(255, 218, 222)');
+  const [, second, third] = await tabs.allTextContents();
+  await page.getByRole('tab', {name: second, exact: true}).click();
+  await expect(slide).toHaveAttribute('href', /^\/profile\/occupation\/[^/]+\/country\/[^/]+\/vs\/[^/]+$/);
+  // Occupation matchups take their domain's pastel instead of the all-occupations sand.
+  const {background, paper} = await slide.evaluate(n => ({
+    background: getComputedStyle(n).backgroundColor,
+    paper: n.style.getPropertyValue('--vs-paper').trim().toLowerCase(),
+  }));
+  expect(paper).toMatch(/^#[0-9a-f]{6}$/);
+  expect(paper).not.toBe('#f3eadc');
+  expect(background).toBe(`rgb(${paper.slice(1).match(/../g).map(h => parseInt(h, 16)).join(', ')})`);
   // Choosing a pill stops rotation.
   await expect(page.locator('.arena-pill-fill')).toHaveCSS('animation-name', 'none');
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('tab', {name: 'Composers'})).toBeFocused();
-  await expect(page.getByRole('tab', {name: 'Composers'})).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('tabpanel')).toHaveAccessibleName('Composers');
+  const next = page.getByRole('tab', {name: third, exact: true});
+  await expect(next).toBeFocused();
+  await expect(next).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel')).toHaveAccessibleName(third);
 });
 
 test('VS featured links remain discoverable without JavaScript', async ({browser}) => {

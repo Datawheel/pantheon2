@@ -1,5 +1,5 @@
 import {expect, test} from "@playwright/test";
-import {attachErrorWatch, goto} from "./helpers.js";
+import {attachErrorWatch, goto, openLanguageMenu} from "./helpers.js";
 
 test("homepage language selector switches from French to English", async ({
   page,
@@ -13,8 +13,7 @@ test("homepage language selector switches from French to English", async ({
     name: "Select language. Current language: Français",
   });
   await expect(frenchTrigger).toBeVisible();
-  await page.waitForTimeout(1_000);
-  await frenchTrigger.click();
+  await openLanguageMenu(frenchTrigger);
 
   const englishLink = page.locator("#header-language-menu").getByRole("link", {
     name: "English",
@@ -68,7 +67,7 @@ test("rankings header selector switches from French to English", async ({
     name: "Select language. Current language: Français",
   });
   await expect(trigger).toBeVisible();
-  await trigger.click();
+  await openLanguageMenu(trigger);
 
   const englishLink = page.locator("#header-language-menu").getByRole("link", {
     name: "English",
@@ -119,7 +118,7 @@ test("header language selector keeps users on the current page", async ({page}) 
     /\/images\/icons\/icon-language\.svg/,
   );
 
-  await trigger.click();
+  await openLanguageMenu(trigger);
   const frenchLink = page.locator("#header-language-menu").getByRole("link", {
     name: "Français",
     exact: true,
@@ -135,7 +134,7 @@ test("header language selector keeps users on the current page", async ({page}) 
   });
   await expect(frenchTrigger).toBeVisible();
 
-  await frenchTrigger.click();
+  await openLanguageMenu(frenchTrigger);
   const englishLink = page.locator("#header-language-menu").getByRole("link", {
     name: "English",
     exact: true,
@@ -170,7 +169,7 @@ test("compact header shows the language icon beside search", async ({page}) => {
   expect(searchBox).not.toBeNull();
   expect(languageBox.x + languageBox.width).toBeLessThanOrEqual(searchBox.x);
 
-  await languageTrigger.click();
+  await openLanguageMenu(languageTrigger);
   await expect(page.locator("#header-language-menu a")).toHaveCount(13);
   await expect(
     page.locator("#header-language-menu").getByRole("link", {
