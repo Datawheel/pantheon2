@@ -41,12 +41,31 @@ export async function generateMetadata(props) {
     description = `${t.news.pageSubtitle} — ${localizedDate}.`;
   }
 
+  // A card for the day's trending people. The date keeps each day's card
+  // apart in the image caches; Slack needs the explicit size and type.
+  const imageDate = isValidPastDate ? parsedDate.format("YYYY-MM-DD") : today;
+  const ogImageUrl = `${baseUrl}/api/screenshot/news?date=${imageDate}&lang=${lang}`;
+  const url = buildCanonical(lang, canonicalPath);
+
   return {
     title,
     description,
     alternates: {
-      canonical: buildCanonical(lang, canonicalPath),
+      canonical: url,
       languages: buildLanguageAlternates(canonicalPath),
+    },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: "website",
+      images: [{url: ogImageUrl, width: 1200, height: 630, type: "image/png", alt: title}],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImageUrl],
     },
   };
 }
