@@ -236,19 +236,17 @@ export async function GET(request) {
     return new NextResponse("Not Found", {status: 404});
   }
 
-  const [MarcellusfontData, AmikofontData] = await Promise.all([
+  // ImageResponse won't fetch from private addresses (SSRF protection since
+  // Next 16.5), so the background and logo go in as bytes, not URLs.
+  const dataUri = (type, data) => `data:${type};base64,${Buffer.from(data).toString("base64")}`;
+  const [MarcellusfontData, AmikofontData, backgroundData, logoData] = await Promise.all([
     fetchPublicAsset(request, "/fonts/Marcellus-Regular.ttf"),
     fetchPublicAsset(request, "/fonts/Amiko-Regular.ttf"),
+    fetchPublicAsset(request, "/images/pantheon-person-share-img-bg.jpg"),
+    fetchPublicAsset(request, "/images/logos/logo_pantheon.svg"),
   ]);
-
-  const backgroundUrl = new URL(
-    "/images/pantheon-person-share-img-bg.jpg",
-    request.url,
-  ).toString();
-  const pantheonLogoUrl = new URL(
-    "/images/logos/logo_pantheon.svg",
-    request.url,
-  ).toString();
+  const backgroundUrl = dataUri("image/jpeg", backgroundData);
+  const pantheonLogoUrl = dataUri("image/svg+xml", logoData);
 
   const res = await fetch(
     `${BASE_API}/person?id=eq.${id}&select=name,gender,translations,occupation(occupation,occupation_slug,domain,domain_slug,requested_occupation:translations->${normalizedLocale}->>occupation,en_occupation:translations->en->>occupation),birthyear,deathyear`,

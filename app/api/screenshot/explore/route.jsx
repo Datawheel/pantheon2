@@ -489,13 +489,12 @@ function createExploreImage({
   kind,
   label,
   locale,
-  requestUrl,
+  logoSrc,
   subtitle,
   title,
 }) {
   const rtl = isArabicLocale(locale);
   const titleFontSize = getTitleFontSize(title);
-  const logoUrl = new URL("/images/logos/logo_pantheon.svg", requestUrl).toString();
 
   return new ImageResponse(
     <div
@@ -553,7 +552,7 @@ function createExploreImage({
         <img
           alt=""
           height="38"
-          src={logoUrl}
+          src={logoSrc}
           style={{height: "38px", width: "273px"}}
           width="273"
         />
@@ -735,13 +734,18 @@ export async function GET(request) {
     }
   }
 
+  // ImageResponse won't fetch from private addresses (SSRF protection since
+  // Next 16.5), so the logo goes in as bytes rather than a same-origin URL.
+  const logoSrc = `data:image/svg+xml;base64,${Buffer.from(
+    await fetchPublicAsset(request.url, "/images/logos/logo_pantheon.svg"),
+  ).toString("base64")}`;
   const render = async renderFonts => {
     const image = createExploreImage({
       fonts: renderFonts,
       kind,
       label,
       locale,
-      requestUrl: request.url,
+      logoSrc,
       subtitle,
       title,
     });
